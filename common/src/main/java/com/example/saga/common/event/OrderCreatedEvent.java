@@ -10,8 +10,13 @@ public record OrderCreatedEvent(
         Long userId,
         String username,
         String productCode,
+        String productName,
         int quantity,
+        BigDecimal unitPrice,
         BigDecimal totalAmount,
+        String bankCode,
+        String bankAccountNumber,
+        String accountHolderName,
         Instant createdAt
 ) {
     public static OrderCreatedEvent create(
@@ -19,8 +24,13 @@ public record OrderCreatedEvent(
             Long userId,
             String username,
             String productCode,
+            String productName,
             int quantity,
-            BigDecimal totalAmount
+            BigDecimal unitPrice,
+            BigDecimal totalAmount,
+            String bankCode,
+            String bankAccountNumber,
+            String accountHolderName
     ) {
         return new OrderCreatedEvent(
                 UUID.randomUUID(),
@@ -28,8 +38,13 @@ public record OrderCreatedEvent(
                 userId,
                 username,
                 productCode,
+                productName,
                 quantity,
+                unitPrice,
                 totalAmount,
+                bankCode,
+                bankAccountNumber,
+                accountHolderName,
                 Instant.now()
         );
     }

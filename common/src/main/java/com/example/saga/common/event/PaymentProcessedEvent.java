@@ -8,9 +8,15 @@ public record PaymentProcessedEvent(
         UUID eventId,
         UUID orderId,
         Long userId,
+        String username,
         String productCode,
+        String productName,
         int quantity,
+        BigDecimal unitPrice,
         BigDecimal amount,
+        String bankCode,
+        String bankAccountNumber,
+        String transactionRef,
         Status status,
         String reason,
         Instant processedAt
@@ -21,40 +27,45 @@ public record PaymentProcessedEvent(
     }
 
     public static PaymentProcessedEvent completed(
-            UUID orderId,
-            Long userId,
-            String productCode,
-            int quantity,
-            BigDecimal amount
+            OrderCreatedEvent order,
+            String transactionRef
     ) {
         return new PaymentProcessedEvent(
                 UUID.randomUUID(),
-                orderId,
-                userId,
-                productCode,
-                quantity,
-                amount,
+                order.orderId(),
+                order.userId(),
+                order.username(),
+                order.productCode(),
+                order.productName(),
+                order.quantity(),
+                order.unitPrice(),
+                order.totalAmount(),
+                order.bankCode(),
+                order.bankAccountNumber(),
+                transactionRef,
                 Status.COMPLETED,
-                "Payment deducted successfully",
+                "Payment transferred via " + order.bankCode() + " (" + order.bankAccountNumber() + ")",
                 Instant.now()
         );
     }
 
     public static PaymentProcessedEvent failed(
-            UUID orderId,
-            Long userId,
-            String productCode,
-            int quantity,
-            BigDecimal amount,
+            OrderCreatedEvent order,
             String reason
     ) {
         return new PaymentProcessedEvent(
                 UUID.randomUUID(),
-                orderId,
-                userId,
-                productCode,
-                quantity,
-                amount,
+                order.orderId(),
+                order.userId(),
+                order.username(),
+                order.productCode(),
+                order.productName(),
+                order.quantity(),
+                order.unitPrice(),
+                order.totalAmount(),
+                order.bankCode(),
+                order.bankAccountNumber(),
+                null,
                 Status.FAILED,
                 reason,
                 Instant.now()

@@ -11,8 +11,14 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(nullable = false, unique = true, length = 30)
     private String username;
+
+    @Column(unique = true, length = 120)
+    private String email;
+
+    @Column(length = 80)
+    private String fullName;
 
     @Column(nullable = false)
     private String passwordHash;
@@ -26,8 +32,10 @@ public class User {
     protected User() {
     }
 
-    public User(String username, String passwordHash, String role) {
+    public User(String username, String email, String fullName, String passwordHash, String role) {
         this.username = username;
+        this.email = email;
+        this.fullName = fullName;
         this.passwordHash = passwordHash;
         this.role = role;
         this.createdAt = Instant.now();
@@ -39,6 +47,14 @@ public class User {
 
     public String getUsername() {
         return username;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getFullName() {
+        return fullName;
     }
 
     public String getPasswordHash() {

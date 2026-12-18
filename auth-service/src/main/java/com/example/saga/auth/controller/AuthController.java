@@ -34,8 +34,14 @@ public class AuthController {
         return authService.refresh(request);
     }
 
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(@Valid @RequestBody RefreshTokenRequest request) {
+        authService.logout(request);
+    }
+
     @GetMapping("/me")
     public UserProfileResponse me(@AuthenticationPrincipal JwtUserPrincipal principal) {
-        return new UserProfileResponse(principal.userId(), principal.username(), principal.roles());
+        return authService.getProfile(principal.userId());
     }
 }

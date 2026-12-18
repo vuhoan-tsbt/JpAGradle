@@ -1,6 +1,7 @@
 package com.example.saga.payment.controller;
 
 import com.example.saga.common.security.JwtUserPrincipal;
+import com.example.saga.common.web.PageResponse;
 import com.example.saga.payment.entity.Payment;
 import com.example.saga.payment.entity.Wallet;
 import com.example.saga.payment.service.PaymentService;
@@ -11,7 +12,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/payments")
@@ -40,7 +40,11 @@ public class PaymentController {
     }
 
     @GetMapping("/history")
-    public List<Payment> getMyPayments(@AuthenticationPrincipal JwtUserPrincipal principal) {
-        return paymentService.getUserPayments(principal.userId());
+    public PageResponse<Payment> getMyPayments(
+            @AuthenticationPrincipal JwtUserPrincipal principal,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return paymentService.getUserPayments(principal.userId(), page, size);
     }
 }

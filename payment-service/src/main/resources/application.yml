@@ -32,3 +32,5 @@ app:
     refresh-token-expiration-ms: 604800000
   payment:
     default-initial-balance: 5000.00
+  order-service:
+    callback-url: http://localhost:8082/api/orders/internal/payment-callback

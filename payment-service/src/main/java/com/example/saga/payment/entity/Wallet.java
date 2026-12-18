@@ -14,6 +14,9 @@ public class Wallet {
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal balance;
 
+    @Version
+    private Long version;
+
     @Column(nullable = false)
     private Instant updatedAt;
 

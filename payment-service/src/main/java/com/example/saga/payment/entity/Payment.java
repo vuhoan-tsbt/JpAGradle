@@ -28,6 +28,18 @@ public class Payment {
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal amount;
 
+    @Column(length = 30)
+    private String bankCode;
+
+    @Column(length = 30)
+    private String bankAccountNumber;
+
+    @Column(length = 80)
+    private String accountHolderName;
+
+    @Column(length = 64)
+    private String transactionRef;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Status status;
@@ -44,10 +56,24 @@ public class Payment {
     protected Payment() {
     }
 
-    public Payment(UUID orderId, Long userId, BigDecimal amount, Status status, String reason) {
+    public Payment(
+            UUID orderId,
+            Long userId,
+            BigDecimal amount,
+            String bankCode,
+            String bankAccountNumber,
+            String accountHolderName,
+            String transactionRef,
+            Status status,
+            String reason
+    ) {
         this.orderId = orderId;
         this.userId = userId;
         this.amount = amount;
+        this.bankCode = bankCode;
+        this.bankAccountNumber = bankAccountNumber;
+        this.accountHolderName = accountHolderName;
+        this.transactionRef = transactionRef;
         this.status = status;
         this.reason = reason;
         this.createdAt = Instant.now();
@@ -74,6 +100,22 @@ public class Payment {
 
     public BigDecimal getAmount() {
         return amount;
+    }
+
+    public String getBankCode() {
+        return bankCode;
+    }
+
+    public String getBankAccountNumber() {
+        return bankAccountNumber;
+    }
+
+    public String getAccountHolderName() {
+        return accountHolderName;
+    }
+
+    public String getTransactionRef() {
+        return transactionRef;
     }
 
     public Status getStatus() {

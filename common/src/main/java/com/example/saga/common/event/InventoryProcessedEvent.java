@@ -11,6 +11,7 @@ public record InventoryProcessedEvent(
         String productCode,
         int quantity,
         BigDecimal amount,
+        String invoiceNumber,
         Status status,
         String reason,
         Instant processedAt
@@ -25,7 +26,8 @@ public record InventoryProcessedEvent(
             Long userId,
             String productCode,
             int quantity,
-            BigDecimal amount
+            BigDecimal amount,
+            String invoiceNumber
     ) {
         return new InventoryProcessedEvent(
                 UUID.randomUUID(),
@@ -34,8 +36,9 @@ public record InventoryProcessedEvent(
                 productCode,
                 quantity,
                 amount,
+                invoiceNumber,
                 Status.RESERVED,
-                "Inventory reserved successfully",
+                "Inventory reserved & invoice " + invoiceNumber + " issued",
                 Instant.now()
         );
     }
@@ -55,6 +58,7 @@ public record InventoryProcessedEvent(
                 productCode,
                 quantity,
                 amount,
+                null,
                 Status.FAILED,
                 reason,
                 Instant.now()

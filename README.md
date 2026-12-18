@@ -12,11 +12,12 @@ Project thực hành kiến trúc Microservices với **Spring Boot 3 (Java 17)*
 ### Danh sách Modules
 | Module | Port | Database | Vai trò |
 | :--- | :--- | :--- | :--- |
-| `common` | - | - | Chứa Kafka Events, Topic constants, `JwtService`, `JwtAuthenticationFilter` |
-| `auth-service` | `8081` | `auth_db` | Đăng ký, đăng nhập, cấp Access/Refresh JWT, kiểm tra `/api/auth/me` |
-| `order-service` | `8082` | `order_db` | Khởi tạo Saga (`OrderCreatedEvent`), cập nhật trạng thái đơn (`PENDING` -> `COMPLETED` / `CANCELLED`) |
-| `payment-service` | `8083` | `payment_db` | Quản lý ví tiền (mặc định `5000.00`), trừ tiền & **hoàn tiền (Refund)** khi Inventory lỗi |
-| `inventory-service` | `8084` | `inventory_db` | Quản lý tồn kho (seed sẵn `IPHONE-15`, `MACBOOK-M3`, `AIRPODS-PRO`), giữ hàng hoặc báo hết hàng |
+| `common` | - | - | Kafka Events, Topic constants, `JwtService`, `JwtAuthenticationFilter`, `GlobalExceptionHandler`, `CorsConfigHelper` |
+| `api-gateway` | `8080` | - | Spring Cloud Gateway MVC gom toàn bộ `/api/**` về 1 cổng duy nhất |
+| `auth-service` | `8081` | `auth_db` | Đăng ký, đăng nhập, **Refresh Token Rotation** + **Logout Revocation** (`POST /api/auth/logout`) |
+| `order-service` | `8082` | `order_db` | **Transactional Outbox Pattern** (`outbox_events` + `OutboxRelayScheduler`), Kafka Retry + DLT |
+| `payment-service` | `8083` | `payment_db` | Ví tiền (mặc định `5000.00`), **Optimistic Locking (`@Version`)**, Refund compensation, Kafka Retry + DLT |
+| `inventory-service` | `8084` | `inventory_db` | Tồn kho (`IPHONE-15`, `MACBOOK-M3`, `AIRPODS-PRO`), **Optimistic Locking (`@Version`)**, Kafka Retry + DLT |
 
 ### Sơ đồ luồng Choreography Saga
 
@@ -85,8 +86,11 @@ docker compose up -d
 mvn clean install -DskipTests
 ```
 
-### Bước 3: Chạy 4 Microservices (mở 4 terminal riêng hoặc Run từ IntelliJ)
+### Bước 3: Chạy các Microservices (mở terminal riêng hoặc Run từ IntelliJ)
 ```bash
+# Optional: API Gateway (gom toàn bộ API về http://localhost:8080)
+mvn -pl api-gateway spring-boot:run
+
 # Terminal 1
 mvn -pl auth-service spring-boot:run
 
@@ -99,6 +103,15 @@ mvn -pl payment-service spring-boot:run
 # Terminal 4
 mvn -pl inventory-service spring-boot:run
 ```
+
+> **Kết nối với Frontend Vue (`D:\FE-TT`, port `600`)**: FE có thể gọi trực tiếp qua Vite Proxy tới 4 port `8081–8084` hoặc gọi thẳng qua `api-gateway` (`8080`). CORS đã được cấu hình sẵn cho `http://localhost:600`.
+
+### Các mẫu Production Pattern đã tích hợp
+- **Transactional Outbox Pattern (`order-service`)**: `Order` và `OutboxEvent` được lưu trong cùng một DB transaction; `OutboxRelayScheduler` đẩy lên Kafka mỗi 500ms và tự retry nếu Kafka tạm gián đoạn.
+- **Kafka Retry + Dead Letter Topic (DLT)**: Các consumer đều dùng `@RetryableTopic` (3 lần, exponential backoff 1s → 2s) và `@DltHandler` ghi nhận message lỗi.
+- **Refresh Token Rotation & Logout (`auth-service`)**: Lưu SHA-256 hash của Refresh Token vào bảng `refresh_tokens`; khi refresh sẽ revoke token cũ và cấp cặp token mới; hỗ trợ `POST /api/auth/logout`.
+- **Optimistic Locking (`@Version`)**: Bảo vệ `Wallet` và `ProductInventory` khỏi race condition khi nhiều request/event cập nhật đồng thời.
+- **Global Exception Handler (`common`)**: Tự động kích hoạt qua Spring Boot AutoConfiguration, trả về `ApiErrorResponse` JSON thống nhất.
 
 ---
 

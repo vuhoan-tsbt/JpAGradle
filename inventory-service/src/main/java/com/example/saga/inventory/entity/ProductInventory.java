@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.Instant;
 
@@ -20,6 +21,9 @@ public class ProductInventory {
 
     @Column(nullable = false)
     private int availableStock;
+
+    @Version
+    private Long version;
 
     @Column(nullable = false)
     private Instant updatedAt;
